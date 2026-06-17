@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивті оқулық: Квадрат теңдеулер</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #151f32;
+            --accent-blue: #38bdf8;
+            --accent-green: #4ade80;
+            --accent-red: #f87171;
+            --text-main: #f1f5f9;
+            --text-muted: #64748b;
+            --border: #223049;
+            --radius: 16px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 750px;
+        }
+
+        header {
+            text-align: center;
+            background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.2rem;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #fff, var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sub-header {
+            color: var(--text-muted);
+            margin: 0 0 20px 0;
+            font-size: 1.1rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: var(--accent-blue);
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 1.4rem;
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        p {
+            color: #cbd5e1;
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+
+        .formula {
+            background: #090d16;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent-blue);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.4rem;
+            font-family: "Consolas", "Courier New", monospace;
+            margin: 20px 0;
+            letter-spacing: 1px;
+        }
+
+        .coef-highlight {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .a-color { background: rgba(248, 113, 113, 0.2); color: #f87171; }
+        .b-color { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+        .c-color { background: rgba(234, 179, 8, 0.2); color: #eab308; }
+
+        .interactive-box {
+            background: #090d16;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .inputs-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 1.2rem;
+            font-family: monospace;
+        }
+
+        .inputs-row input {
+            width: 60px;
+            background: #151f32;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px;
+            color: #fff;
+            text-align: center;
+            font-size: 1.2rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .btn {
+            background: var(--accent-blue);
+            color: #0b0f19;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #7dd3fc;
+        }
+
+        .output-panel {
+            margin-top: 15px;
+            padding: 15px;
+            border-left: 3px solid var(--text-muted);
+            background: rgba(21, 31, 50, 0.5);
+            font-size: 0.95rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* Квиз өзерістері */
+        .progress-container {
+            background: #090d16;
+            height: 6px;
+            border-radius: 3px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: var(--accent-blue);
+            width: 0%;
+            height: 100%;
+            transition: width 0.4s ease;
+        }
+
+        .option {
+            background: #1d283d;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 20px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            border-color: var(--accent-blue);
+            background: #24324d;
+        }
+
+        .option.correct {
+            border-color: var(--accent-green) !important;
+            background: rgba(74, 222, 128, 0.1) !important;
+        }
+
+        .option.wrong {
+            border-color: var(--accent-red) !important;
+            background: rgba(248, 113, 113, 0.1) !important;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .success-screen {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .success-screen h3 {
+            color: var(--accent-green);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .feedback-hint {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(248, 113, 113, 0.1);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: var(--accent-red);
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+    <header>
+        <h1>Квадрат теңдеулер</h1>
+        <div class="sub-header">Алгебрадан интерактивті тренажер • 8-сынып</div>
+        <div class="badge">Баланс: <span id="xp">0</span> XP</div>
+    </header>
+
+    <div class="card">
+        <h2><span>1.</span> Формула құрылымы</h2>
+        <p>Квадрат теңдеудің жалпы түрі мынадай болады:</p>
+        
+        <div class="formula">
+            <span class="coef-highlight a-color">a</span>x² + <span class="coef-highlight b-color">b</span>x + <span class="coef-highlight c-color">c</span> = 0
+        </div>
+
+        <p><span class="coef-highlight a-color">a</span>, <span class="coef-highlight b-color">b</span> және <span class="coef-highlight c-color">c</span> — коэффициенттер. Мұндағы ең маңызды шарт: <span class="coef-highlight a-color">a ≠ 0</span> болуы керек.</p>
+    </div>
+
+    <div class="card">
+        <h2><span>2.</span> Дискриминант ($D$) калькуляторы</h2>
+        <p>Сандарды өзгертіп, теңдеудің қалай шешілетінін бақылаңыз:</p>
+
+        <div class="interactive-box">
+            <div class="inputs-row">
+                <input type="number" id="a" value="1"> <span>x² +</span>
+                <input type="number" id="b" value="-5"> <span>x +</span>
+                <input type="number" id="c" value="6"> <span>= 0</span>
+            </div>
+            <button class="btn" onclick="solve()">Есептеу</button>
+            <div class="output-panel" id="output">
+                Коэффициенттерді енгізіп, батырманы басыңыз.
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2><span>3.</span> Білім тексеру (Мини-квест)</h2>
+        <div class="progress-container"><div class="progress-bar" id="progress"></div></div>
+
+        <div id="quiz">
+            <div id="step1">
+                <p><strong>1-тапсырма:</strong> $3x^2 - 5x + 2 = 0$ теңдеуіндегі <span class="coef-highlight b-color">b</span> коэффициенті неге тең?</p>
+                <div class="option" onclick="answer(this, false, 1, 'b коэффициенті — x-тің алдында тұрған сан. Таңбасына мұқият бол!')">3</div>
+                <div class="option" onclick="answer(this, true, 1)">-5</div>
+                <div class="option" onclick="answer(this, false, 1, 'Бұл c коэффициенті (бос мүше).')">2</div>
+                <div class="feedback-hint"></div>
+            </div>
+
+            <div id="step2" class="hidden">
+                <p><strong>2-тапсырма:</strong> Егер дискриминант $D < 0$ болса, теңдеудің неше түбірі болады?</p>
+                <div class="option" onclick="answer(this, true, 2)">Түбірлері жоқ</div>
+                <div class="option" onclick="answer(this, false, 2, 'Дискриминант нөлге тең болғанда ғана 1 түбір болады.')">Бұрынғыдай 1 түбір</div>
+                <div class="option" onclick="answer(this, false, 2, 'Екі түбір болу үшін D > 0 болуы керек.')">2 әртүрлі түбір</div>
+                <div class="feedback-hint"></div>
+            </div>
+
+            <div id="step3" class="hidden">
+                <p><strong>3-тапсырма:</strong> $x^2 - 6x + 9 = 0$ теңдеуінің дискриминанты ($D$) нешеге тең?</p>
+                <div class="option" onclick="answer(this, false, 3, 'Формуланы тексер: D = (-6)² - 4·1·9')">36</div>
+                <div class="option" onclick="answer(this, true, 3)">0</div>
+                <div class="option" onclick="answer(this, false, 3, 'Дискриминант теріс емес, қайта есепте.')">-12</div>
+                <div class="feedback-hint"></div>
+            </div>
+
+            <div id="step4" class="hidden">
+                <p><strong>4-тапсырма:</strong> Келтірілген квадрат теңдеуде ($x^2 + px + q = 0$) Виет теоремасы бойынша түбірлердің көбейтіндісі ($x_1 \cdot x_2$) неге тең?</p>
+                <div class="option" onclick="answer(this, false, 4, 'Түбірлердің қосындысы қарама-қарсы таңбамен алынған p-ға тең.')">-p</div>
+                <div class="option" onclick="answer(this, true, 4)">q (бос мүше)</div>
+                <div class="option" onclick="answer(this, false, 4, 'Виет теоремасында дискриминант қолданылмайды.')">D</div>
+                <div class="feedback-hint"></div>
+            </div>
+
+            <div id="step5" class="hidden">
+                <p><strong>5-тапсырма:</strong> $x^2 - 5x + 6 = 0$ теңдеуінің түбірлерін анықта (Виет теоремасын немесе дискриминантты қолдан):</p>
+                <div class="option" onclick="answer(this, false, 5, 'Бұл сандардың қосындысы 5-ті бергенімен, көбейтіндісі -6 болады.')">1 және 4</div>
+                <div class="option" onclick="answer(this, true, 5)">2 және 3</div>
+                <div class="option" onclick="answer(this, false, 5, 'Қосындысы мен көбейтіндісінің таңбаларын тексер.')">-2 және -3</div>
+                <div class="feedback-hint"></div>
+            </div>
+
+            <div id="final" class="hidden success-screen">
+                <h3>🎉 Квест толық аяқталды! Супер!</h3>
+                <p>Сіз барлық 5 тапсырманы орындап, квадрат теңдеулердің базасын толық меңгердіңіз!</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let score = 0;
+    const totalSteps = 5;
+
+    function solve() {
+        const a = parseFloat(document.getElementById('a').value);
+        const b = parseFloat(document.getElementById('b').value);
+        const c = parseFloat(document.getElementById('c').value);
+        const out = document.getElementById('output');
+
+        if (isNaN(a) || isNaN(b) || isNaN(c)) {
+            out.innerHTML = "<span style='color:var(--accent-red)'>Қате: Барлық өрістерді толтырыңыз!</span>";
+            return;
+        }
+        if (a === 0) {
+            out.innerHTML = "<span style='color:var(--accent-red)'>Қате: a коэффициенті 0 болса, теңдеу сызықтық болып қалады!</span>";
+            return;
+        }
+
+        const d = (b * b) - (4 * a * c);
+        let html = `<strong>1. Дискриминант:</strong> D = (${b})² - 4 · ${a} · ${c} = <strong>${d}</strong><br><br><strong>2. Нәтиже:</strong> `;
+
+        if (d > 0) {
+            const x1 = (-b + Math.sqrt(d)) / (2 * a);
+            const x2 = (-b - Math.sqrt(d)) / (2 * a);
+            html += `<span style='color:var(--accent-green)'>D > 0 (2 түбір бар)</span><br>`;
+            html += `• x₁ = <strong>${x1.toFixed(2)}</strong><br>`;
+            html += `• x₂ = <strong>${x2.toFixed(2)}</strong>`;
+        } else if (d === 0) {
+            const x = -b / (2 * a);
+            html += `<span style='color:var(--accent-blue)'>D = 0 (1 түбір бар)</span><br>`;
+            html += `• x = <strong>${x.toFixed(2)}</strong>`;
+        } else {
+            html += `<span style='color:var(--accent-red)'>D < 0 (Нақты түбірлері жоқ)</span>`;
+        }
+
+        out.innerHTML = html;
+        if(score === 0) { score += 50; document.getElementById('xp').innerText = score; }
+    }
+
+    function answer(el, isCorrect, step, hintText) {
+        const parent = el.parentElement;
+        const options = parent.querySelectorAll('.option');
+        const hintBox = parent.querySelector('.feedback-hint');
+        
+        options.forEach(o => o.style.pointerEvents = 'none');
+
+        if (isCorrect) {
+            el.classList.add('correct');
+            score += 100;
+            document.getElementById('xp').innerText = score;
+            if(hintBox) hintBox.style.display = 'none';
+        } else {
+            el.classList.add('wrong');
+            options.forEach(o => {
+                if(o.getAttribute('onclick').includes('true')) o.classList.add('correct');
+            });
+            if(hintBox && hintText) {
+                hintBox.innerText = "Көмекші нұсқау: " + hintText;
+                hintBox.style.display = 'block';
+            }
+        }
+
+        setTimeout(() => {
+            document.getElementById('progress').style.width = `${(step / totalSteps) * 100}%`;
+            document.getElementById(`step${step}`).classList.add('hidden');
+            if (step < totalSteps) {
+                document.getElementById(`step${step + 1}`).classList.remove('hidden');
+            } else {
+                document.getElementById('final').classList.remove('hidden');
+            }
+        }, isCorrect ? 1200 : 3500); // Қате жауап берсе, нұсқаулықты оқуға көбірек уақыт беріледі
+    }
+</script>
+
+</body>
+</html>
